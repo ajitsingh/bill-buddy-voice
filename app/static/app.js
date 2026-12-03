@@ -299,6 +299,7 @@ const TOOL_LABELS = {
   undo_last_entry: "Undo",
   customer_balance: "Balance looked up",
   stock_level: "Stock checked",
+  stock_overview: "Stock overview",
   today_summary: "Day summary",
 };
 
@@ -475,6 +476,17 @@ $("owner-btn").addEventListener("click", () => {
   askCode();
 });
 
+// Only the owner's device needs to watch the approval queue; counter staff get
+// the owner's decision pushed over the voice connection.
+function watchesApprovals() {
+  return state.role === "owner" || Boolean(state.ownerPin);
+}
+
 refreshToday();
 refreshApprovals();
-setInterval(refreshApprovals, 4000);
+setInterval(() => {
+  if (watchesApprovals() && !document.hidden) refreshApprovals();
+}, 4000);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) refreshApprovals();
+});
