@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1b3f">
+  <title>Bill Buddy Voice · बिल बडी</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>Bill Buddy <span class="hi">बिल बडी</span></h1>
+      <p class="muted">Bolo, likh diya jayega · Speak, and it's in the books</p>
+    </div>
+    <div class="header-actions">
+      <span id="role-badge" class="tag role" hidden></span>
+      <button type="button" id="owner-btn" class="chip">🔑 Owner</button>
+    </div>
+    <div class="mode" role="radiogroup" aria-label="Microphone mode">
+      <button type="button" data-mode="auto" class="chip active" role="radio" aria-checked="true">Auto</button>
+      <button type="button" data-mode="ptt" class="chip" role="radio" aria-checked="false">Hold to talk</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card talk" aria-label="Voice">
+      <button type="button" id="mic" class="mic" aria-pressed="false">
+        <span class="mic-icon" aria-hidden="true">🎤</span>
+        <span id="mic-label">Tap to start</span>
+      </button>
+      <div class="meter" aria-hidden="true">
+        <div id="meter-floor" class="meter-floor"></div>
+        <div id="meter-level" class="meter-level"></div>
+      </div>
+      <p id="gate-status" class="muted small">Noise gate: learning the room…</p>
+      <p id="latency" class="latency" aria-live="polite" hidden></p>
+      <p id="status" role="status" aria-live="polite" class="small"></p>
+      <form id="text-form" class="text-form">
+        <input id="text-input" type="text" maxlength="300" placeholder="Or type: Sharma ji ko 2 kilo chawal udhaar" autocomplete="off">
+        <button type="submit" class="secondary">Send</button>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="draft-title">
+      <h2 id="draft-title">Draft <span class="hi">ड्राफ्ट</span> <span id="draft-version" class="tag"></span></h2>
+      <div id="draft-empty" class="muted">Nothing in progress. Say an entry.</div>
+      <div id="draft" hidden>
+        <p id="draft-meta" class="meta"></p>
+        <table>
+          <thead><tr><th>Item</th><th>Qty</th><th class="num">Amount</th></tr></thead>
+          <tbody id="draft-lines"></tbody>
+          <tfoot><tr><td colspan="2">Total</td><td id="draft-total" class="num"></td></tr></tfoot>
+        </table>
+        <ul id="draft-warnings" class="warnings"></ul>
+      </div>
+    </section>
+
+    <section class="card" id="approvals-card" aria-labelledby="approvals-title" hidden>
+      <h2 id="approvals-title">Needs owner approval <span class="hi">मालिक की मंज़ूरी</span></h2>
+      <ul id="approvals" class="list approvals"></ul>
+    </section>
+
+    <section class="card" aria-labelledby="conv-title">
+      <h2 id="conv-title">Conversation &amp; agent actions</h2>
+      <ol id="transcript" class="transcript"></ol>
+    </section>
+
+    <section class="card" aria-labelledby="today-title">
+      <h2 id="today-title">Today <span class="hi">आज</span></h2>
+      <ul id="entries" class="list"></ul>
+      <h3>Dues <span class="hi">उधार</span></h3>
+      <ul id="dues" class="list"></ul>
+      <p id="low-stock" class="warn small"></p>
+    </section>
+
+    <section class="card" aria-labelledby="metrics-title">
+      <h2 id="metrics-title">Today's impact</h2>
+      <dl id="metrics" class="metrics"></dl>
+    </section>
+  </main>
+
+  <dialog id="code-dialog">
+    <form method="dialog" id="code-form">
+      <h2>Access code</h2>
+      <p class="muted small">This demo is protected so it doesn't use up cloud credits.</p>
+      <label class="small" for="code-input">Shop access code</label>
+      <input id="code-input" type="password" autocomplete="current-password">
+      <label class="small" for="pin-input">Owner PIN (leave empty at the counter)</label>
+      <input id="pin-input" type="password" inputmode="numeric" autocomplete="off">
+      <button type="submit">Continue</button>
+    </form>
+  </dialog>
+</body>
+</html>
