@@ -191,8 +191,13 @@ tests/             91 offline tests
 ## Roadmap
 
 * Bill photo reading with Gemini 3.8 Live video: the owner points the camera at a handwritten bill and talks through it
-* WhatsApp receipts and owner-approved payment reminders
+* WhatsApp receipts after each sale (payment reminders are already drafted for the owner to send)
 * Tamil, Marathi and Bengali voices; per-shop custom item names
+
+## Author
+
+Built by **Ajit Singh** ([shilpiajit.com](https://www.shilpiajit.com/) · [GitHub](https://github.com/ajitsingh)) for the Build with Gemini Enterprise Voice AI Buildathon 2026.
+Questions and feedback are welcome through GitHub issues.
 
 ## License
 
