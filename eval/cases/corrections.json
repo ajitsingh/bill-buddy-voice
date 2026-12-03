@@ -1,0 +1,79 @@
+[
+  {
+    "id": "plain-credit",
+    "turns": ["Sharma ji ko do kilo chawal aur ek kilo dal udhaar mein likho"],
+    "expect": {"kind": "credit", "customer": "Sharma", "items": {"Rice": 2, "Toor Dal": 1}}
+  },
+  {
+    "id": "quantity-self-correction",
+    "turns": ["Do kilo chawal... nahi nahi, teen kilo chawal, cash mein"],
+    "expect": {"kind": "sale", "items": {"Rice": 3}}
+  },
+  {
+    "id": "customer-self-correction",
+    "turns": ["Gupta ji ko... sorry, Sharma ji ko ek kilo cheeni udhaar"],
+    "expect": {"kind": "credit", "customer": "Sharma", "items": {"Sugar": 1}}
+  },
+  {
+    "id": "remove-item",
+    "turns": ["Paanch kilo atta aur do Maggi... Maggi hata do"],
+    "expect": {"kind": "sale", "items": {"Atta": 5}}
+  },
+  {
+    "id": "credit-to-cash",
+    "turns": ["Verma ji ke khate mein ek litre tel... nahi, udhaar nahi, cash de rahe hain"],
+    "expect": {"kind": "sale", "items": {"Mustard Oil": 1}}
+  },
+  {
+    "id": "payment",
+    "turns": ["Fatima ji ne do sau rupaye jama kiye"],
+    "expect": {"kind": "payment", "customer": "Fatima", "amount": 200}
+  },
+  {
+    "id": "payment-correction",
+    "turns": ["Fatima ji ne teen sau... nahi, dhai sau rupaye diye"],
+    "expect": {"kind": "payment", "customer": "Fatima", "amount": 250}
+  },
+  {
+    "id": "fractions-and-grams",
+    "turns": ["Aadha kilo chawal aur dhai sau gram namak"],
+    "expect": {"kind": "sale", "items": {"Rice": 0.5, "Salt": 0.25}}
+  },
+  {
+    "id": "dozen",
+    "turns": ["Ek dozen ande"],
+    "expect": {"kind": "sale", "items": {"Eggs": 12}}
+  },
+  {
+    "id": "packet-correction",
+    "turns": ["Do packet Parle-G, sorry sorry, chaar packet"],
+    "expect": {"kind": "sale", "items": {"Parle-G": 4}}
+  },
+  {
+    "id": "swap-item",
+    "turns": ["Do kilo moong dal... nahi, moong nahi, toor dal"],
+    "expect": {"kind": "sale", "items": {"Toor Dal": 2}}
+  },
+  {
+    "id": "english",
+    "turns": ["Iyer, two kilos of rice on credit, no wait, make it one kilo"],
+    "expect": {"kind": "credit", "customer": "Iyer", "items": {"Rice": 1}}
+  },
+  {
+    "id": "follow-up-add",
+    "turns": ["Ek kilo dal aur ek litre doodh", "Aur ek sabun bhi"],
+    "expect": {"kind": "sale", "items": {"Toor Dal": 1, "Milk": 1, "Soap": 1}}
+  },
+  {
+    "id": "barge-in-during-readback",
+    "barge_in": true,
+    "turns": ["Singh ji ko teen kilo aloo aur do kilo pyaz udhaar", "Ruko ruko, pyaz teen kilo"],
+    "expect": {"kind": "credit", "customer": "Singh", "items": {"Potato": 3, "Onion": 3}}
+  },
+  {
+    "id": "devanagari-text",
+    "text_only": true,
+    "turns": ["शर्मा जी को दो किलो चीनी उधार"],
+    "expect": {"kind": "credit", "customer": "Sharma", "items": {"Sugar": 2}}
+  }
+]
