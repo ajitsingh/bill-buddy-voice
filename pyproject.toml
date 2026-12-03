@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Voice agent that keeps a kirana shop's accounts, built on the Gemini Live API."
 readme = "README.md"
 license = { text = "MIT" }
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -12,7 +12,7 @@ addopts = "-q --strict-markers -p anyio"
 
 [tool.ruff]
 line-length = 120
-target-version = "py311"
+target-version = "py312"
 extend-exclude = ["eval/samples", "eval/results", "partner/out"]
 
 [tool.ruff.lint]
