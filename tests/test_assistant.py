@@ -2,6 +2,8 @@
 
 from decimal import Decimal
 
+from tests.conftest import NOW
+
 
 def items(*pairs):
     return [{"item": name, "quantity": qty} for name, qty in pairs]
@@ -212,3 +214,58 @@ def test_stock_overview_lists_everything_low_first(assistant, ledger):
     assert result["items"][0] == {"item": "Moong Dal", "stock": "2 kg", "price": "₹140 per kg", "low": True}
     assert result["low_stock"] == ["Moong Dal"]
     assert any(row["stock"] == "15 L" for row in result["items"])  # Mustard Oil shown in litres
+
+
+def test_first_name_finds_unique_customer(assistant, ledger):
+    ledger.add_customer("Ramu Chacha")
+
+    assert assistant.call("customer_balance", {"customer": "Ramu"})["customer"] == "Ramu Chacha"
+
+
+def test_ambiguous_first_name_is_not_guessed(assistant, ledger):
+    ledger.add_customer("Ramu Chacha")
+    ledger.add_customer("Ramu Bhaiya")
+
+    assert not assistant.call("customer_balance", {"customer": "Ramu"})["ok"]
+
+
+def test_dues_list_largest_first_with_last_payment(assistant):
+    assistant.call("start_entry", {"kind": "payment", "customer": "Sharma", "amount": 500})
+    assistant.call("confirm_entry", {"draft_version": 1})
+
+    result = assistant.call("dues_list", {})
+
+    names = [row["customer"] for row in result["customers"]]
+    assert names == ["Singh", "Gupta", "Sharma", "Fatima"]
+    assert result["total_due"] == "5,520"  # 2650 + 1800 + 650 + 420
+    sharma = next(row for row in result["customers"] if row["customer"] == "Sharma")
+    assert sharma["due"] == "650" and sharma["days_since_payment"] == 0
+    assert result["customers"][0]["days_since_payment"] is None
+
+
+def test_reminders_are_drafted_not_sent(ledger):
+    from urllib.parse import unquote
+
+    from app.assistant import ShopAssistant
+
+    bot = ShopAssistant(ledger, clock=lambda: NOW, shop_name="Sharma Kirana", shop_upi_id="sharma@okaxis")
+    result = bot.call("draft_reminders", {})
+
+    assert result["sent"] is False
+    assert [r["customer"] for r in result["reminders"]] == ["Singh", "Gupta", "Sharma", "Fatima"]
+    gupta = result["reminders"][1]
+    assert "₹1,800" in gupta["message"] and "Sharma Kirana" in gupta["message"] and "sharma@okaxis" in gupta["message"]
+    assert gupta["whatsapp_url"].startswith("https://wa.me/?text=")
+    assert unquote(gupta["whatsapp_url"].split("text=")[1]) == gupta["message"]
+
+
+def test_reminders_for_named_customers_and_phone_numbers(ledger, assistant):
+    with ledger._connect() as conn:
+        conn.execute("UPDATE customers SET phone = '98765 43210' WHERE name = 'Fatima'")
+
+    result = assistant.call("draft_reminders", {"customers": ["Fatima", "Iyer", "Nobody"]})
+
+    # Iyer owes nothing, so no reminder; Nobody doesn't exist.
+    assert [r["customer"] for r in result["reminders"]] == ["Fatima"]
+    assert result["reminders"][0]["whatsapp_url"].startswith("https://wa.me/919876543210?text=")
+    assert result["customers_not_found"] == ["Nobody"]

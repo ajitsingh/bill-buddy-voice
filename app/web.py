@@ -196,7 +196,9 @@ def create_app(settings: Settings | None = None, connector: Connector | None = N
 
         push_to_talk = hello.get("mode") == "ptt"
         role = "owner" if owner_ok(hello.get("owner_pin")) else "staff"
-        assistant = ShopAssistant(ledger, clock=now, role=role)
+        assistant = ShopAssistant(
+            ledger, clock=now, role=role, shop_name=settings.shop_name, shop_upi_id=settings.shop_upi_id
+        )
         send_lock = asyncio.Lock()
 
         async def emit(event: dict | bytes) -> None:

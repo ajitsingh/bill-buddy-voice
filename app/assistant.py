@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from typing import Any
+from urllib.parse import quote
 
 from app.ledger import (
     Approval,
@@ -73,10 +74,19 @@ class ToolError(Exception):
 
 
 class ShopAssistant:
-    def __init__(self, ledger: Ledger, clock: Callable[[], datetime] = datetime.now, role: Role = "owner") -> None:
+    def __init__(
+        self,
+        ledger: Ledger,
+        clock: Callable[[], datetime] = datetime.now,
+        role: Role = "owner",
+        shop_name: str = "Bill Buddy Kirana",
+        shop_upi_id: str = "",
+    ) -> None:
         self.ledger = ledger
         self.draft: Draft | None = None
         self.role = role
+        self.shop_name = shop_name
+        self.shop_upi_id = shop_upi_id
         self._clock = clock
 
     # ------------------------------------------------------------------ dispatch
@@ -224,6 +234,62 @@ class ShopAssistant:
             "price": f"₹{format_inr(product.price)} per {product.unit}",
             "low": product.stock <= product.low_stock_at,
         }
+
+    def tool_dues_list(self) -> dict:
+        today = self._clock().date()
+        rows = [
+            {
+                "customer": customer.name,
+                "due": format_inr(due),
+                "limit": format_inr(customer.credit_limit),
+                "days_since_payment": (today - paid).days if paid else None,
+            }
+            for customer, due, paid in self.ledger.dues()
+        ]
+        total = sum((due for _, due, _ in self.ledger.dues()), Decimal("0"))
+        return {"customers": rows[:20], "count": len(rows), "total_due": format_inr(total)}
+
+    def tool_draft_reminders(self, customers: list[str] | None = None) -> dict:
+        """Prepare polite WhatsApp reminders. Nothing is sent: the owner taps each one."""
+        owing = {c.id: (c, due) for c, due, _ in self.ledger.dues()}
+        if customers:
+            chosen, unknown = [], []
+            for spoken in customers:
+                found = self.ledger.find_customer(spoken)
+                if found is None:
+                    unknown.append(spoken)
+                elif found.id in owing:
+                    chosen.append(owing[found.id])
+        else:
+            chosen, unknown = list(owing.values()), []
+        reminders = []
+        for customer, due in chosen:
+            text = (
+                f"Namaste {customer.name} ji, {self.shop_name} se yaad dilana tha: "
+                f"aapka ₹{format_inr(due)} baaki hai. Suvidha ho to jama kar dijiye."
+            )
+            if self.shop_upi_id:
+                text += f" UPI: {self.shop_upi_id}"
+            text += " Dhanyavaad!"
+            phone = "".join(ch for ch in (customer.phone or "") if ch.isdigit())
+            if len(phone) == 10:
+                phone = "91" + phone
+            reminders.append(
+                {
+                    "customer": customer.name,
+                    "due": format_inr(due),
+                    "message": text,
+                    "whatsapp_url": f"https://wa.me/{phone}?text={quote(text)}",
+                }
+            )
+        result = {
+            "reminders": reminders,
+            "sent": False,
+            "next": "Tell the owner the reminders are ready on screen; they tap 'Send on WhatsApp' for each.",
+        }
+        if unknown:
+            result["customers_not_found"] = unknown
+        return result
 
     def tool_stock_overview(self) -> dict:
         products = self.ledger.products()

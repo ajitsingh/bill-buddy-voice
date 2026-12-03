@@ -221,7 +221,28 @@ class Ledger:
         if wanted in by_name:
             return by_name[wanted]
         match = get_close_matches(wanted, list(by_name), n=1, cutoff=0.8)
-        return by_name[match[0]] if match else None
+        if match:
+            return by_name[match[0]]
+        # "Ramu" for "Ramu Chacha": accept a first-name match only if it's unique.
+        first_name = [c for name, c in by_name.items() if name.split()[0] == wanted]
+        return first_name[0] if len(first_name) == 1 else None
+
+    def dues(self) -> list[tuple[Customer, Decimal, date | None]]:
+        """Customers who owe money, largest first, with their last payment date."""
+        with self._connect() as conn:
+            last_paid = dict(
+                conn.execute(
+                    "SELECT customer_id, MAX(entry_date) FROM entries "
+                    "WHERE kind = 'payment' AND voided_at IS NULL GROUP BY customer_id"
+                ).fetchall()
+            )
+        owing = []
+        for customer in self.customers():
+            due = self.balance(customer.id)
+            if due > 0:
+                paid = last_paid.get(customer.id)
+                owing.append((customer, due, date.fromisoformat(paid) if paid else None))
+        return sorted(owing, key=lambda row: row[1], reverse=True)
 
     def balance(self, customer_id: int) -> Decimal:
         """Money the customer owes the shop: credit given minus payments received."""
