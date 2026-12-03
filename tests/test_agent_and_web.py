@@ -278,3 +278,26 @@ def test_no_route_ends_in_z(settings):
     paths = [getattr(route, "path", "") for route in app.routes]
 
     assert not [p for p in paths if p.rstrip("/").endswith("z")]
+
+
+def test_litres_shown_as_capital_l(settings):
+    client = TestClient(
+        create_app(
+            settings,
+            connector=FakeConnector(
+                [
+                    [tool_call("start_entry", "1", kind="sale", items=[{"item": "tel", "quantity": 1}])],
+                    [tool_call("confirm_entry", "2", draft_version=1)],
+                ]
+            ),
+        )
+    )
+    with client.websocket_connect("/ws/voice") as ws:
+        ws.send_text(json.dumps({"type": "hello"}))
+        while True:
+            try:
+                ws.receive_text()
+            except Exception:
+                break
+
+    assert client.get("/api/state").json()["entries"][0]["items"] == ["1 L Mustard Oil"]

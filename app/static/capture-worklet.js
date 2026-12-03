@@ -92,6 +92,7 @@ class CaptureProcessor extends AudioWorkletProcessor {
       this.above = db > openAt ? this.above + 1 : 0;
       if (this.above >= this.cfg.attackFrames) {
         this.open = true;
+        this.port.postMessage({ type: "gate", open: true });
         this.hangover = this.cfg.hangoverFrames;
         this.openFrames = 0;
         for (const buffered of this.preroll) this.send(buffered);
@@ -101,7 +102,10 @@ class CaptureProcessor extends AudioWorkletProcessor {
       this.openFrames += 1;
       if (db < closeAt) {
         this.hangover -= 1;
-        if (this.hangover <= 0) this.open = false;
+        if (this.hangover <= 0) {
+          this.open = false;
+          this.port.postMessage({ type: "gate", open: false, hangoverMs: this.cfg.hangoverFrames * 20 });
+        }
       } else {
         this.hangover = this.cfg.hangoverFrames;
       }

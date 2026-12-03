@@ -188,8 +188,7 @@ def anyio_backend():
 
 
 @pytest.mark.anyio
-async def test_latency_measured_from_last_word_to_first_audio(assistant):
-    ticks = iter([9.0, 10.0, 10.5, 10.5, 10.65])  # created, heard, tool start, tool end, first audio
+async def test_audio_bytes_counted_and_no_server_side_latency_guess(assistant):
     audio = types.LiveServerMessage(
         server_content=types.LiveServerContent(
             model_turn=types.Content(parts=[types.Part(inline_data=types.Blob(data=b"\0\0", mime_type="audio/pcm"))])
@@ -203,14 +202,23 @@ async def test_latency_measured_from_last_word_to_first_audio(assistant):
     async def emit(event):
         events.append(event)
 
-    session = VoiceSession(live, assistant, emit, on_metric=lambda *m: metrics.append(m), clock=lambda: next(ticks))
+    session = VoiceSession(live, assistant, emit, on_metric=lambda *m: metrics.append(m))
     await session.run()
 
-    assert {"type": "latency", "ms": 650} in events
-    tool_event = next(e for e in events if isinstance(e, dict) and e["type"] == "tool")
-    assert tool_event["ms"] == 0
-    assert ("latency_ms", 650, None) in metrics
     assert session.audio_out_bytes == 2
+    assert not [e for e in events if isinstance(e, dict) and e["type"] == "latency"]
+    assert not [m for m in metrics if m[0] == "latency_ms"]
+
+
+def test_client_reported_latency_is_bounded(assistant):
+    metrics = []
+    session = VoiceSession(FakeLive([]), assistant, emit=None, on_metric=lambda *m: metrics.append(m))
+
+    assert session.report_latency(640.4) is True
+    assert session.report_latency(1) is False  # not a real voice reply
+    assert session.report_latency(120_000) is False
+
+    assert metrics == [("latency_ms", 640, None)]
 
 
 @pytest.mark.anyio
@@ -368,3 +376,20 @@ def test_idle_session_is_closed_to_save_cost(settings):
         notice = _drain(ws, "notice")
 
     assert notice["closed"] is True and "silence" in notice["message"]
+
+
+def test_latency_from_browser_reaches_metrics(settings):
+    turns = [[tool_call("today_summary", "1")]]
+    client = TestClient(create_app(settings, connector=FakeConnector(turns)))
+    with client.websocket_connect("/ws/voice") as ws:
+        ws.send_text(json.dumps({"type": "hello"}))
+        ws.receive_json()
+        ws.send_text(json.dumps({"type": "latency", "ms": 812}))
+        ws.send_text(json.dumps({"type": "latency", "ms": "fast"}))  # ignored
+        while True:
+            try:
+                ws.receive_text()
+            except Exception:
+                break
+
+    assert client.get("/api/metrics").json()["latency_ms_median"] == 812

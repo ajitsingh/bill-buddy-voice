@@ -233,6 +233,18 @@ class ShopAssistant:
         low = [p.name for p in self.ledger.products() if p.stock <= p.low_stock_at]
         return {
             "entries": len(entries),
+            "entry_list": [
+                {
+                    "time": entry.created_at.strftime("%H:%M"),
+                    "kind": entry.kind,
+                    "customer": entry.customer,
+                    "items": ", ".join(
+                        f"{_plain(line.quantity)} {_unit(line.unit)} {line.name}" for line in entry.lines
+                    ),
+                    "amount": format_inr(entry.total),
+                }
+                for entry in entries[-25:]
+            ],
             "cash_sales": format_inr(totals["sale"]),
             "credit_given": format_inr(totals["credit"]),
             "payments_received": format_inr(totals["payment"]),

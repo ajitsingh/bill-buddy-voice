@@ -113,7 +113,7 @@ def create_app(settings: Settings | None = None, connector: Connector | None = N
                     "customer": e.customer,
                     "total": format_inr(e.total),
                     "time": e.created_at.strftime("%H:%M"),
-                    "items": [f"{_plain(line.quantity)} {line.unit} {line.name}" for line in e.lines],
+                    "items": [f"{_plain(line.quantity)} {_unit(line.unit)} {line.name}" for line in e.lines],
                 }
                 for e in reversed(entries)
             ],
@@ -285,12 +285,18 @@ async def _read_client(ws: WebSocket, session: VoiceSession) -> None:
             await session.audio_stream_end()
         elif kind == "text" and isinstance(control.get("text"), str):
             await session.send_text(control["text"][:500])
+        elif kind == "latency" and isinstance(control.get("ms"), int | float):
+            session.report_latency(float(control["ms"]))
 
 
 async def _close(ws: WebSocket, code: int, reason: str) -> None:
     with suppress(Exception):
         await ws.send_text(json.dumps({"type": "error", "message": reason}))
         await ws.close(code=code, reason=reason)
+
+
+def _unit(unit: str) -> str:
+    return "L" if unit == "l" else unit
 
 
 def _plain(value) -> str:

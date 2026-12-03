@@ -197,3 +197,5 @@ def test_balance_stock_and_summary(assistant):
 
     assert summary["entries"] == 1
     assert summary["cash_sales"] == "60"
+    [entry] = summary["entry_list"]
+    assert entry["kind"] == "sale" and entry["items"] == "1 kg Rice" and entry["amount"] == "60"

@@ -14,6 +14,8 @@ const state = {
   ownerPin: sessionStorage.getItem("bbv-owner-pin") || "",
   role: null,
   latencies: [],
+  // When the person stopped speaking; the first agent audio after this is the reply latency.
+  speechEndedAt: null,
   lastRole: null,
   lastBubble: null,
 };
@@ -129,6 +131,9 @@ class Player {
     this.sources.add(src);
     src.onended = () => this.sources.delete(src);
   }
+  isPlaying() {
+    return this.ctx.currentTime < this.next;
+  }
   // Owner barged in: stop talking immediately.
   flush() {
     for (const src of this.sources) src.stop();
@@ -170,17 +175,40 @@ async function start() {
 
   ws.onopen = () =>
     ws.send(JSON.stringify({ type: "hello", code: state.code, owner_pin: state.ownerPin, mode: state.mode }));
-  ws.onmessage = ({ data }) => (typeof data === "string" ? onEvent(JSON.parse(data)) : state.player.play(data));
+  ws.onmessage = ({ data }) => (typeof data === "string" ? onEvent(JSON.parse(data)) : onAgentAudio(data));
   ws.onclose = () => stop(false);
 
   state.worklet.port.onmessage = ({ data }) => {
     if (data.type === "frame" && ws.readyState === WebSocket.OPEN) ws.send(data.pcm.buffer);
     else if (data.type === "pause" && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "mic_pause" }));
     else if (data.type === "level") showLevel(data);
+    else if (data.type === "gate") onGate(data);
   };
 
   $("mic").setAttribute("aria-pressed", "true");
   $("mic-label").textContent = state.mode === "ptt" ? "Hold to speak" : "Listening… tap to stop";
+}
+
+function markSpeechEnded(at = performance.now()) {
+  state.speechEndedAt = at;
+}
+
+// Gate transitions while the agent is talking are echo or barge-in, not the
+// end of the person's turn, so they don't start a latency measurement.
+function onGate({ open, hangoverMs = 0 }) {
+  if (state.player?.isPlaying()) return;
+  if (open) state.speechEndedAt = null;
+  else markSpeechEnded(performance.now() - hangoverMs);
+}
+
+function onAgentAudio(data) {
+  if (state.speechEndedAt !== null) {
+    const ms = Math.round(performance.now() - state.speechEndedAt);
+    state.speechEndedAt = null;
+    showLatency(ms);
+    if (state.ws?.readyState === WebSocket.OPEN) state.ws.send(JSON.stringify({ type: "latency", ms }));
+  }
+  state.player.play(data);
 }
 
 function stop(closeSocket = true) {
@@ -205,9 +233,6 @@ function onEvent(event) {
     case "ready":
       setStatus(event.mode === "ptt" ? "Ready. Hold the button and speak." : "Ready. Bolo!");
       showRole(event.role);
-      break;
-    case "latency":
-      showLatency(event.ms);
       break;
     case "approval": {
       const verdict = event.approved ? "approved" : "rejected";
@@ -304,7 +329,7 @@ function showLatency(ms) {
   const sorted = [...state.latencies].sort((a, b) => a - b);
   const median = sorted[Math.floor(sorted.length / 2)];
   $("latency").hidden = false;
-  $("latency").textContent = `⚡ Reply in ${ms} ms · median ${median} ms (${sorted.length} turns)`;
+  $("latency").textContent = `⚡ Reply ${ms} ms after you stopped · median ${median} ms (${sorted.length} turns)`;
 }
 
 async function refreshApprovals() {
@@ -400,6 +425,7 @@ function pttUp() {
   if (state.mode !== "ptt" || !state.ws || !mic.classList.contains("talking")) return;
   state.worklet?.port.postMessage({ ptt: false });
   state.ws.send(JSON.stringify({ type: "ptt_end" }));
+  markSpeechEnded();
   mic.classList.remove("talking");
 }
 
@@ -431,6 +457,7 @@ $("text-form").addEventListener("submit", (event) => {
   addTranscript("owner", text);
   state.lastRole = null;
   state.ws.send(JSON.stringify({ type: "text", text }));
+  markSpeechEnded();
   $("text-input").value = "";
 });
 
