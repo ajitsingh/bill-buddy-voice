@@ -5,7 +5,7 @@
 Built for *Build with Google Gemini: Enterprise Voice AI Buildathon* · Problem statement: Voice-driven agentic workflow automation.
 
 [![CI](https://github.com/ajitsingh/bill-buddy-voice/actions/workflows/ci.yml/badge.svg)](https://github.com/ajitsingh/bill-buddy-voice/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/python-3.11%2B-blue)
+![Python](https://img.shields.io/badge/python-3.12%2B-blue)
 ![Model](https://img.shields.io/badge/Gemini-3.8%20Live-1a73e8)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
@@ -85,7 +85,7 @@ Item names resolve through Hindi, Hinglish and Devanagari aliases
 
 ## Quick start
 
-Requires Python 3.11+, Chrome or Edge, and either a Google Cloud project with
+Requires Python 3.12+, Chrome or Edge, and either a Google Cloud project with
 Vertex AI enabled (recommended; uses Cloud credits) or a Gemini API key from
 [Google AI Studio](https://aistudio.google.com/apikey).
 
