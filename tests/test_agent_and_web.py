@@ -311,3 +311,4 @@ def test_prompt_guards_seen_in_live_testing():
     assert "Save karun?" in SYSTEM_PROMPT and '"clear"' in SYSTEM_PROMPT
     assert "unless a tool" in SYSTEM_PROMPT
     assert "draft_reminders" in SYSTEM_PROMPT and "cannot send messages" in SYSTEM_PROMPT
+    assert "phir se boliye" in SYSTEM_PROMPT and "Japanese" in SYSTEM_PROMPT

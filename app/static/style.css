@@ -107,7 +107,7 @@ dialog input { width: 100%; padding: 10px; margin: 12px 0; border: 1px solid var
 .latency { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--accent); }
 .transcript .tool.warn-step { color: var(--warn-ink); }
 .transcript .tool.ok-step { color: var(--ok); font-weight: 600; }
-.transcript .tool.human-step { color: var(--live); font-weight: 600; }
+.transcript .tool.human-step { color: var(--ok); font-weight: 600; }
 .approvals li { flex-direction: column; align-items: stretch; }
 .approvals .reasons { color: var(--warn-ink); font-size: 0.85rem; }
 .approvals .actions { display: flex; gap: 8px; margin-top: 6px; }
@@ -123,3 +123,6 @@ dialog input { width: 100%; padding: 10px; margin: 12px 0; border: 1px solid var
 .reminders .msg { color: var(--muted); font-size: 0.85rem; }
 .reminders a.wa { align-self: flex-start; background: #1e8e3e; color: #fff; text-decoration: none; font-weight: 600;
   padding: 6px 12px; border-radius: 10px; font-size: 0.9rem; }
+
+.site-footer { text-align: center; color: var(--muted); font-size: 0.8rem; padding: 8px 16px 28px; }
+.site-footer a { color: var(--accent); }

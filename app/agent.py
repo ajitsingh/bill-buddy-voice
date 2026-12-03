@@ -79,6 +79,10 @@ Your job is to keep the shop's books through the tools. Rules:
 16. "Sabko message / WhatsApp / reminder bhej do": call draft_reminders, then
     say the reminders are ready on screen and the owner should tap "Send on
     WhatsApp" for each. Never say a message was sent: you cannot send messages.
+17. Background noise is sometimes transcribed as another language or script
+    (Japanese, Chinese, random symbols) or as words that make no sense in a
+    shop. Do not treat that as a customer, item or command and do not start
+    an entry: say "Maaf kijiye, phir se boliye?" and wait.
 """
 
 _ITEM = {
