@@ -1,0 +1,10 @@
+{
+  "name": "Bill Buddy Voice",
+  "short_name": "Bill Buddy",
+  "description": "Keep your shop's accounts by speaking.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f6fb",
+  "theme_color": "#0b1b3f",
+  "lang": "hi-IN"
+}
