@@ -199,3 +199,16 @@ def test_balance_stock_and_summary(assistant):
     assert summary["cash_sales"] == "60"
     [entry] = summary["entry_list"]
     assert entry["kind"] == "sale" and entry["items"] == "1 kg Rice" and entry["amount"] == "60"
+
+
+def test_stock_overview_lists_everything_low_first(assistant, ledger):
+    assistant.call("start_entry", {"kind": "sale", "items": [{"item": "moong", "quantity": 6}]})
+    assistant.call("confirm_entry", {"draft_version": 1})  # moong 8 → 2 kg, below its 3 kg threshold
+
+    result = assistant.call("stock_overview", {})
+
+    assert result["ok"]
+    assert len(result["items"]) == len(ledger.products())
+    assert result["items"][0] == {"item": "Moong Dal", "stock": "2 kg", "price": "₹140 per kg", "low": True}
+    assert result["low_stock"] == ["Moong Dal"]
+    assert any(row["stock"] == "15 L" for row in result["items"])  # Mustard Oil shown in litres

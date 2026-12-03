@@ -146,6 +146,12 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
         "parameters": {"type": "object", "properties": {"item": {"type": "string"}}, "required": ["item"]},
     },
     {
+        "name": "stock_overview",
+        "description": "Stock and price of every item, low-stock items first. Use for 'what's left in stock?'. "
+        "Read out only the low-stock items and a short summary unless asked for everything.",
+        "parameters": {"type": "object", "properties": {}},
+    },
+    {
         "name": "today_summary",
         "description": "Today's totals (cash sales, credit given, payments received), low-stock items, "
         "and the list of today's entries with customer, items and amount.",

@@ -225,6 +225,22 @@ class ShopAssistant:
             "low": product.stock <= product.low_stock_at,
         }
 
+    def tool_stock_overview(self) -> dict:
+        products = self.ledger.products()
+        items = sorted(
+            (
+                {
+                    "item": p.name,
+                    "stock": f"{_plain(p.stock)} {_unit(p.unit)}",
+                    "price": f"₹{format_inr(p.price)} per {_unit(p.unit)}",
+                    "low": p.stock <= p.low_stock_at,
+                }
+                for p in products
+            ),
+            key=lambda row: (not row["low"], row["item"]),
+        )
+        return {"items": items, "low_stock": [row["item"] for row in items if row["low"]]}
+
     def tool_today_summary(self) -> dict:
         entries = self.ledger.entries_on(self._clock().date())
         totals = {kind: Decimal("0") for kind in VALID_KINDS}
