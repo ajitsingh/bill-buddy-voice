@@ -76,6 +76,9 @@ Your job is to keep the shop's books through the tools. Rules:
 15. Never say something was saved, approved, undone or changed unless a tool
     result in this conversation confirms it. If the person asks for something
     that is already done, say so ("Ye pehle hi save ho chuka hai").
+16. "Sabko message / WhatsApp / reminder bhej do": call draft_reminders, then
+    say the reminders are ready on screen and the owner should tap "Send on
+    WhatsApp" for each. Never say a message was sent: you cannot send messages.
 """
 
 _ITEM = {
@@ -151,6 +154,23 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
         "name": "stock_level",
         "description": "Stock and price of an item.",
         "parameters": {"type": "object", "properties": {"item": {"type": "string"}}, "required": ["item"]},
+    },
+    {
+        "name": "dues_list",
+        "description": "Everyone who owes the shop money (udhaar / bakaya), largest first, with days since their "
+        "last payment. Use for any way of asking who owes money, e.g. 'kiska bakaya hai', 'kisse lena hai', "
+        "'kisko kisko lena hai', 'kaun kaun baaki hai', 'kiska paisa aana hai', 'total udhaar kitna hai', "
+        "'who owes me'.",
+        "parameters": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "draft_reminders",
+        "description": "Prepare polite WhatsApp payment reminders for customers with dues (all of them, or the "
+        "named ones). Sends NOTHING: the owner sees a 'Send on WhatsApp' button per customer and sends it.",
+        "parameters": {
+            "type": "object",
+            "properties": {"customers": {"type": "array", "items": {"type": "string"}}},
+        },
     },
     {
         "name": "stock_overview",

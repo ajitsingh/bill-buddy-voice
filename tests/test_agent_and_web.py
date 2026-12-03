@@ -310,3 +310,4 @@ def test_prompt_guards_seen_in_live_testing():
     assert "Cash ya udhaar?" in SYSTEM_PROMPT and "Never assume credit" in SYSTEM_PROMPT
     assert "Save karun?" in SYSTEM_PROMPT and '"clear"' in SYSTEM_PROMPT
     assert "unless a tool" in SYSTEM_PROMPT
+    assert "draft_reminders" in SYSTEM_PROMPT and "cannot send messages" in SYSTEM_PROMPT

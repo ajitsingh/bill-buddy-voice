@@ -34,6 +34,9 @@ class Settings(BaseSettings):
     vad_prefix_padding_ms: int = Field(default=300, ge=0, le=2000)
     vad_silence_ms: int = Field(default=800, ge=100, le=5000)
 
+    shop_name: str = "Bill Buddy Kirana"
+    shop_upi_id: str = ""  # optional, added to payment reminders, e.g. sharmakirana@okaxis
+
     database_path: Path = Path("data/shop.db")
     timezone: str = "Asia/Kolkata"
 

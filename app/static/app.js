@@ -259,6 +259,7 @@ function onEvent(event) {
       const r = event.result;
       if (r.saved || r.undone) refreshToday();
       if (r.pending_approval) refreshApprovals();
+      if (event.name === "draft_reminders" && r.ok) renderReminders(r.reminders);
       break;
     }
     case "draft":
@@ -301,6 +302,8 @@ const TOOL_LABELS = {
   customer_balance: "Balance looked up",
   stock_level: "Stock checked",
   stock_overview: "Stock overview",
+  dues_list: "Dues list",
+  draft_reminders: "Reminders drafted",
   today_summary: "Day summary",
 };
 
@@ -312,6 +315,8 @@ function describeTool({ name, result: r, ms }) {
   if (r.saved) return [`✅ Saved entry #${r.entry_id} · ₹${r.total}${r.balance_due ? ` · due ₹${r.balance_due}` : ""}${took}`, "ok-step"];
   if (r.pending_approval) return [`👤 Sent to owner for approval (request #${r.pending_approval})${took}`, "human-step"];
   if (r.undone) return [`↩ Entry #${r.entry_id} undone${took}`, "ok-step"];
+  if (name === "draft_reminders")
+    return [`📝 ${r.reminders.length} WhatsApp reminder(s) ready: tap to send${took}`, "human-step"];
   if (r.warnings?.length) return [`⚠ ${TOOL_LABELS[name]} v${r.draft_version}: ${r.warnings.join("; ")}${took}`, "warn-step"];
   const version = r.draft_version ? ` v${r.draft_version}` : "";
   return [`🔧 ${TOOL_LABELS[name] ?? name}${version}${took}`, ""];
@@ -374,6 +379,26 @@ async function decide(id, approve) {
   if (res.status === 403) setStatus("Only the owner can approve. Enter the owner PIN.", true);
   refreshApprovals();
   refreshToday();
+}
+
+function renderReminders(reminders) {
+  $("reminders-card").hidden = reminders.length === 0;
+  $("reminders").replaceChildren(
+    ...reminders.map((r) => {
+      const li = el("li");
+      li.append(el("strong", `${r.customer} · ₹${r.due}`), el("span", r.message, "msg"));
+      // Only ever link to WhatsApp's click-to-chat; the owner sends it themselves.
+      if (typeof r.whatsapp_url === "string" && r.whatsapp_url.startsWith("https://wa.me/")) {
+        const link = el("a", "Send on WhatsApp", "wa");
+        link.href = r.whatsapp_url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        li.append(link);
+      }
+      return li;
+    }),
+  );
+  $("reminders-card").scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
 const METRIC_LABELS = [
