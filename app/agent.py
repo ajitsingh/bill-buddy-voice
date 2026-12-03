@@ -147,7 +147,8 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
     },
     {
         "name": "today_summary",
-        "description": "Today's cash sales, credit given, payments received and low-stock items.",
+        "description": "Today's totals (cash sales, credit given, payments received), low-stock items, "
+        "and the list of today's entries with customer, items and amount.",
         "parameters": {"type": "object", "properties": {}},
     },
 ]
@@ -235,9 +236,11 @@ _OUTCOMES = {"saved": "saved", "undone": "undone", "pending_approval": "approval
 class VoiceSession:
     """One conversation between the person at the counter and the agent.
 
-    Also measures response latency: from the last word of the person's turn
-    (last input-transcription chunk, typed text, or hold-to-talk release) to
-    the first audio the agent sends back.
+    Response latency is measured in the browser, from the moment the person
+    stops speaking (noise gate closes, hold-to-talk released, or text sent) to
+    the first agent audio it receives, and reported back via ``report_latency``.
+    The server can't see "end of speech": transcription arrives late and in
+    bursts, so timing from it gives misleadingly small numbers.
     """
 
     def __init__(
@@ -253,14 +256,19 @@ class VoiceSession:
         self._emit = emit
         self._metric = on_metric or (lambda *_: None)
         self._clock = clock
-        self._heard_at: float | None = None
         self.last_input_at = clock()
         self.audio_in_bytes = 0
         self.audio_out_bytes = 0
 
     def _heard(self) -> None:
-        self._heard_at = self._clock()
-        self.last_input_at = self._heard_at
+        self.last_input_at = self._clock()
+
+    def report_latency(self, ms: float) -> bool:
+        """Record a latency measured by the client. Ignores implausible values."""
+        if not 50 <= ms <= 30_000:
+            return False
+        self._metric("latency_ms", round(ms), None)
+        return True
 
     # ---------------------------------------------------------------- input
 
@@ -308,11 +316,6 @@ class VoiceSession:
             if content.model_turn and content.model_turn.parts:
                 for part in content.model_turn.parts:
                     if part.inline_data and part.inline_data.data:
-                        if self._heard_at is not None:
-                            ms = round((self._clock() - self._heard_at) * 1000)
-                            self._heard_at = None
-                            self._metric("latency_ms", ms, None)
-                            await self._emit({"type": "latency", "ms": ms})
                         self.audio_out_bytes += len(part.inline_data.data)
                         await self._emit(part.inline_data.data)
             if content.output_transcription and content.output_transcription.text:
