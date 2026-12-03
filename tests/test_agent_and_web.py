@@ -131,7 +131,7 @@ def ws_events(ws, until="__close__"):
 def test_health_and_static(settings):
     client = TestClient(create_app(settings))
 
-    assert client.get("/healthz").json() == {"status": "ok", "gemini": False, "access_code": False}
+    assert client.get("/health").json() == {"status": "ok", "gemini": False, "access_code": False}
     page = client.get("/")
     assert page.status_code == 200
     assert "script-src 'self'" in page.headers["content-security-policy"]
@@ -270,3 +270,11 @@ def test_vertex_needs_a_project(settings):
     assert settings.gemini_enabled is False
     settings.gcp_project = "p"
     assert settings.gemini_enabled is True
+
+
+def test_no_route_ends_in_z(settings):
+    """Cloud Run reserves some paths ending in "z" (e.g. /healthz) and answers them with its own 404."""
+    app = create_app(settings)
+    paths = [getattr(route, "path", "") for route in app.routes]
+
+    assert not [p for p in paths if p.rstrip("/").endswith("z")]
