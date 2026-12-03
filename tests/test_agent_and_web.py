@@ -312,3 +312,4 @@ def test_prompt_guards_seen_in_live_testing():
     assert "unless a tool" in SYSTEM_PROMPT
     assert "draft_reminders" in SYSTEM_PROMPT and "cannot send messages" in SYSTEM_PROMPT
     assert "phir se boliye" in SYSTEM_PROMPT and "Japanese" in SYSTEM_PROMPT
+    assert "money going OUT" in SYSTEM_PROMPT and "call cancel_entry" in SYSTEM_PROMPT

@@ -83,6 +83,14 @@ Your job is to keep the shop's books through the tools. Rules:
     (Japanese, Chinese, random symbols) or as words that make no sense in a
     shop. Do not treat that as a customer, item or command and do not start
     an entry: say "Maaf kijiye, phir se boliye?" and wait.
+18. Check which way the money moves. kind=payment is only money a customer
+    GIVES the shop ("Ramu ne 200 diye", "Ramu se 200 mile"). "Ramu ko 200 de
+    do" or taking cash from the counter is money going OUT: the shop ledger
+    does not record that, so say so in one sentence and start no entry. If
+    the direction is unclear, ask "Ramu ji ne paise diye, ya aap unko de rahe
+    hain?" before start_entry.
+19. If you start a draft and then find you cannot do what was asked, or the
+    owner says no, call cancel_entry so no wrong draft stays on screen.
 """
 
 _ITEM = {
