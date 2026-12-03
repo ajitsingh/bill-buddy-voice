@@ -250,6 +250,7 @@ function onEvent(event) {
       break;
     case "turn_complete":
       state.lastRole = null;
+      refreshMetrics();
       break;
     case "tool": {
       const [label, kind] = describeTool(event);

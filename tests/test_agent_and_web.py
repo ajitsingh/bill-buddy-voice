@@ -301,3 +301,12 @@ def test_litres_shown_as_capital_l(settings):
                 break
 
     assert client.get("/api/state").json()["entries"][0]["items"] == ["1 L Mustard Oil"]
+
+
+def test_prompt_guards_seen_in_live_testing():
+    """Regressions from a live session: guessed credit, ambiguous 'clear', claimed action without a tool."""
+    from app.agent import SYSTEM_PROMPT
+
+    assert "Cash ya udhaar?" in SYSTEM_PROMPT and "Never assume credit" in SYSTEM_PROMPT
+    assert "Save karun?" in SYSTEM_PROMPT and '"clear"' in SYSTEM_PROMPT
+    assert "unless a tool" in SYSTEM_PROMPT
