@@ -4,7 +4,7 @@
 
 Built for *Build with Google Gemini: Enterprise Voice AI Buildathon* · Problem statement: Voice-driven agentic workflow automation.
 
-[![CI](https://github.com/YOUR_GITHUB_USERNAME/bill-buddy-voice/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR_GITHUB_USERNAME/bill-buddy-voice/actions/workflows/ci.yml)
+[![CI](https://github.com/ajitsingh/bill-buddy-voice/actions/workflows/ci.yml/badge.svg)](https://github.com/ajitsingh/bill-buddy-voice/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![Model](https://img.shields.io/badge/Gemini-3.8%20Live-1a73e8)
 ![License](https://img.shields.io/badge/license-MIT-green)
