@@ -92,7 +92,7 @@ def create_app(settings: Settings | None = None, connector: Connector | None = N
         response.headers.update(SECURITY_HEADERS)
         return response
 
-    @app.get("/healthz", include_in_schema=False)
+    @app.get("/health", include_in_schema=False)
     def health() -> dict:
         return {
             "status": "ok",

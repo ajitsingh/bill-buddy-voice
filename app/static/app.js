@@ -196,7 +196,7 @@ function stop(closeSocket = true) {
 }
 
 async function needsCode() {
-  const res = await fetch("/healthz");
+  const res = await fetch("/health");
   return (await res.json()).access_code;
 }
 
