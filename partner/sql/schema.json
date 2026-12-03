@@ -1,0 +1,15 @@
+[
+  {"name": "shop_id", "type": "STRING", "mode": "REQUIRED", "description": "Keyed hash of the shop; not reversible without the partner salt"},
+  {"name": "area", "type": "STRING", "mode": "REQUIRED", "description": "Neighbourhood of the shop"},
+  {"name": "city", "type": "STRING", "mode": "NULLABLE"},
+  {"name": "metric_date", "type": "DATE", "mode": "REQUIRED"},
+  {"name": "cash_sales", "type": "NUMERIC", "mode": "REQUIRED", "description": "Rupees of sales paid in cash that day"},
+  {"name": "credit_given", "type": "NUMERIC", "mode": "REQUIRED", "description": "Rupees of goods given on credit (udhaar) that day"},
+  {"name": "payments_received", "type": "NUMERIC", "mode": "REQUIRED", "description": "Rupees customers paid back that day"},
+  {"name": "outstanding_credit", "type": "NUMERIC", "mode": "REQUIRED", "description": "Total customers owed the shop at end of day"},
+  {"name": "customers_with_dues", "type": "INTEGER", "mode": "REQUIRED"},
+  {"name": "overdue_amount", "type": "NUMERIC", "mode": "REQUIRED", "description": "Part of outstanding credit with no payment in 30 days"},
+  {"name": "entries", "type": "INTEGER", "mode": "REQUIRED"},
+  {"name": "consent_version", "type": "STRING", "mode": "REQUIRED"},
+  {"name": "synthetic", "type": "BOOLEAN", "mode": "REQUIRED", "description": "True for generated demo data"}
+]
