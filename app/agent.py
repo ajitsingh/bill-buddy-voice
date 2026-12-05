@@ -181,6 +181,19 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
         "parameters": {"type": "object", "properties": {}},
     },
     {
+        "name": "undo_last_entry",
+        "description": "Undo (void) the most recent saved entry; it is kept for audit and stock is restored. "
+        "First call without confirmed to get what would be undone and read it back; after a clear yes, "
+        "call again with confirmed=true and the same entry_id.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "entry_id": {"type": "integer", "description": "From the first call's result"},
+                "confirmed": {"type": "boolean", "description": "True only after the owner said yes"},
+            },
+        },
+    },
+    {
         "name": "customer_balance",
         "description": "How much a customer currently owes the shop.",
         "parameters": {"type": "object", "properties": {"customer": {"type": "string"}}, "required": ["customer"]},
