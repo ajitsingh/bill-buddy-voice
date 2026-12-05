@@ -100,6 +100,15 @@ def create_app(settings: Settings | None = None, connector: Connector | None = N
             "access_code": bool(settings.access_code.get_secret_value()),
         }
 
+    @app.get("/api/demo-login", include_in_schema=False)
+    def demo_login() -> dict:
+        if not settings.demo_login:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found")
+        return {
+            "code": settings.access_code.get_secret_value(),
+            "owner_pin": settings.owner_pin.get_secret_value(),
+        }
+
     @app.get("/api/state", dependencies=[Depends(require_code)])
     def state() -> dict:
         today = now().date()

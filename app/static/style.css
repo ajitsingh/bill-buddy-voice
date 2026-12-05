@@ -99,6 +99,9 @@ tfoot td { font-weight: 700; border-bottom: 0; }
 
 dialog { border: 0; border-radius: var(--radius); padding: 24px; max-width: 360px; width: 90%; }
 dialog::backdrop { background: rgb(11 27 63 / 50%); }
+.login-buttons { display: flex; gap: 8px; margin-top: 4px; }
+.login-buttons button { flex: 1; }
+dialog button.primary { background: var(--accent); color: #fff; }
 dialog input { width: 100%; padding: 10px; margin: 12px 0; border: 1px solid var(--line); border-radius: 10px; font: inherit; }
 
 .role { font-size: 0.8rem; padding: 4px 10px; }

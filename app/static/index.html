@@ -95,13 +95,16 @@
 
   <dialog id="code-dialog">
     <form method="dialog" id="code-form">
-      <h2>Access code</h2>
-      <p class="muted small">This demo is protected so it doesn't use up cloud credits.</p>
+      <h2>Log in</h2>
+      <p class="muted small" id="login-note">This demo is protected so it doesn't use up cloud credits.</p>
       <label class="small" for="code-input">Shop access code</label>
       <input id="code-input" type="password" autocomplete="current-password">
-      <label class="small" for="pin-input">Owner PIN (leave empty at the counter)</label>
+      <label class="small" for="pin-input">Owner PIN (only for the owner)</label>
       <input id="pin-input" type="password" inputmode="numeric" autocomplete="off">
-      <button type="submit">Continue</button>
+      <div class="login-buttons">
+        <button type="submit" value="staff">Shopkeeper / counter</button>
+        <button type="submit" value="owner" class="primary">Owner</button>
+      </div>
     </form>
   </dialog>
 </body>

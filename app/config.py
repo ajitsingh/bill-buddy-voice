@@ -46,6 +46,10 @@ class Settings(BaseSettings):
     # Optional owner PIN. When set, sessions without it are "counter staff":
     # their out-of-policy requests go to the owner's approval queue.
     owner_pin: SecretStr = SecretStr("")
+    # Review mode: the login screen fills in the access code and owner PIN so
+    # judges can start with one click. This makes the access code public, so
+    # keep it off except during a review window.
+    demo_login: bool = False
     max_sessions: int = Field(default=3, ge=1)
     max_session_seconds: int = Field(default=600, ge=30)
     # Close a session after this much silence. Gemini re-bills the whole

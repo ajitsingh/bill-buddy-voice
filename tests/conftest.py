@@ -26,7 +26,14 @@ def assistant(ledger) -> ShopAssistant:
 
 @pytest.fixture
 def settings(tmp_path, monkeypatch) -> Settings:
-    for name in ("GEMINI_API_KEY", "BBV_GEMINI_API_KEY", "BBV_ACCESS_CODE", "BBV_USE_VERTEX", "BBV_GCP_PROJECT"):
+    for name in (
+        "GEMINI_API_KEY",
+        "BBV_GEMINI_API_KEY",
+        "BBV_ACCESS_CODE",
+        "BBV_USE_VERTEX",
+        "BBV_GCP_PROJECT",
+        "BBV_DEMO_LOGIN",
+    ):
         monkeypatch.delenv(name, raising=False)
     return Settings(_env_file=None, database_path=tmp_path / "web.db")
 
