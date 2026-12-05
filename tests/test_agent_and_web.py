@@ -323,7 +323,10 @@ def test_prompt_guards_seen_in_live_testing():
     """Regressions from a live session: guessed credit, ambiguous 'clear', claimed action without a tool."""
     from app.agent import SYSTEM_PROMPT
 
-    assert "Cash ya udhaar?" in SYSTEM_PROMPT and "Never assume credit" in SYSTEM_PROMPT
+    # Shop feedback: a named customer means their khata; don't ask "cash ya udhaar".
+    assert "kind=credit" in SYSTEM_PROMPT and 'Do not ask "Cash ya udhaar?"' in SYSTEM_PROMPT
+    assert "Do not promise to change or remember it" in SYSTEM_PROMPT
+    assert "customer_statement" in SYSTEM_PROMPT and "500 aa gaya" in SYSTEM_PROMPT
     assert "Save karun?" in SYSTEM_PROMPT and '"clear"' in SYSTEM_PROMPT
     assert "unless a tool" in SYSTEM_PROMPT
     assert "draft_reminders" in SYSTEM_PROMPT and "cannot send messages" in SYSTEM_PROMPT

@@ -278,3 +278,25 @@ def test_reminders_for_named_customers_and_phone_numbers(ledger, assistant):
     assert [r["customer"] for r in result["reminders"]] == ["Fatima"]
     assert result["reminders"][0]["whatsapp_url"].startswith("https://wa.me/919876543210?text=")
     assert result["customers_not_found"] == ["Nobody"]
+
+
+def test_customer_statement_lists_khata_and_drafts_whatsapp(assistant):
+    assistant.call("start_entry", {"kind": "credit", "customer": "Sharma", "items": items(("chawal", 2))})
+    assistant.call("confirm_entry", {"draft_version": 1})
+    assistant.call("start_entry", {"kind": "payment", "customer": "Sharma", "amount": 500})
+    assistant.call("confirm_entry", {"draft_version": 1})
+
+    result = assistant.call("customer_statement", {"customer": "sharma ji"})
+
+    assert result["ok"] and result["sent"] is False
+    statement = result["reminders"][0]
+    assert statement["whatsapp_url"].startswith("https://wa.me/")
+    assert "udhaar 2 kg Rice ₹120" in statement["message"]
+    assert "jama ₹500" in statement["message"]
+    assert f"Kul baaki: ₹{result['balance_due']}" in statement["message"]
+
+
+def test_customer_statement_unknown_customer_is_refused(assistant):
+    result = assistant.call("customer_statement", {"customer": "Nobody"})
+
+    assert not result["ok"]

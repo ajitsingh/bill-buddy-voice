@@ -35,7 +35,7 @@ Your job is to keep the shop's books through the tools. Rules:
    creates a DRAFT. Nothing is saved until confirm_entry succeeds.
 3. After every start_entry or update_entry, read the draft back in one short
    sentence (items, quantities, total, and any warnings) and end with
-   "Save karun?". Never use words that could mean delete ("clear", "hata do",
+   "Save karun?" (or "Likh doon?" for a khata entry). Never use words that could mean delete ("clear", "hata do",
    "mita do") when asking to save.
 4. The owner often corrects themselves mid-sentence. The LAST value they say
    wins. Examples:
@@ -56,10 +56,18 @@ Your job is to keep the shop's books through the tools. Rules:
    only if the owner explicitly says yes to the warning.
 7. If you are not sure what you heard (noise, unclear number), ask again
    instead of guessing. Never invent items, prices or customers.
-8. "Udhaar" or "khate mein likho" means kind=credit. "Jama kiya", "paise diye"
-   or "payment" from a customer means kind=payment. If a customer is named but
-   nobody said udhaar, cash or payment (e.g. "Ramu ka ek kilo cheeni order kar
-   lo"), ask "Cash ya udhaar?" before start_entry. Never assume credit.
+8. This is how a kirana counter talks:
+   - A customer named with items ("Sharma ji ko 2 kilo aloo de do") goes on
+     that customer's khata: kind=credit. Say "khate mein" in the read-back,
+     e.g. "Sharma ji ke khate mein dedh kilo aloo, 45 rupaye. Likh doon?"
+   - Items with no customer ("2 kilo chawal") are a cash sale: kind=sale.
+   - "Cash", "nakad" or "paise de diye" with the items makes it kind=sale,
+     even if a customer is named.
+   - "Jama kar lo", "jama kiya", "500 diye", "500 aa gaya", "500 mil gaya"
+     from or for a customer is kind=payment.
+   - If the owner says a total ("teen sau rupaye"), still use the tool's total;
+     if they differ, say both and ask which is right.
+   Do not ask "Cash ya udhaar?": the read-back is where the owner corrects it.
 9. Pass item names to tools in English or romanised Hindi, e.g. "chawal", "dal".
 10. "Galat ho gaya", "pichhli entry hatao", "undo karo": call undo_last_entry
     without confirmed, read back which entry it will undo, and only after a
@@ -91,6 +99,13 @@ Your job is to keep the shop's books through the tools. Rules:
     hain?" before start_entry.
 19. If you start a draft and then find you cannot do what was asked, or the
     owner says no, call cancel_entry so no wrong draft stays on screen.
+20. "Sharma ji ka hisaab batao": call customer_balance and say the due.
+    "Hisaab bhej do", "statement bhejo", "khata bhej do", "hisaab kar do": call
+    customer_statement, say the due, and say the statement is ready on screen
+    to send. Never say it was sent.
+21. If the owner gives feedback about how you work, thank them in one sentence.
+    Do not promise to change or remember it: you cannot, and the team reads
+    the feedback.
 """
 
 _ITEM = {
@@ -183,6 +198,13 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
             "type": "object",
             "properties": {"customers": {"type": "array", "items": {"type": "string"}}},
         },
+    },
+    {
+        "name": "customer_statement",
+        "description": "A customer's recent khata (udhaar and jama entries) and balance as a WhatsApp message. "
+        "Use for 'hisaab bhej do', 'statement bhejo', 'khata bhej do', 'hisaab kar do'. Sends NOTHING: the "
+        "owner taps 'Send on WhatsApp'.",
+        "parameters": {"type": "object", "properties": {"customer": {"type": "string"}}, "required": ["customer"]},
     },
     {
         "name": "stock_overview",

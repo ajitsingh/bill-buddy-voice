@@ -261,6 +261,18 @@ class Ledger:
             owed += Decimal(total) if kind == "credit" else -Decimal(total)
         return round_rupees(owed)
 
+    def customer_entries(self, customer_id: int, limit: int = 10) -> list[Entry]:
+        """The customer's latest khata entries (credit and payment), oldest first."""
+        with self._connect() as conn:
+            rows = conn.execute(
+                """SELECT e.id, e.kind, c.name, e.total, e.entry_date, e.created_at, e.lines, e.customer_id
+                   FROM entries e JOIN customers c ON c.id = e.customer_id
+                   WHERE e.customer_id = ? AND e.kind IN ('credit', 'payment') AND e.voided_at IS NULL
+                   ORDER BY e.id DESC LIMIT ?""",
+                (customer_id, limit),
+            ).fetchall()
+        return [_entry(row) for row in reversed(rows)]
+
     def entries_on(self, day: date) -> list[Entry]:
         with self._connect() as conn:
             rows = conn.execute(

@@ -75,5 +75,11 @@
     "text_only": true,
     "turns": ["शर्मा जी को दो किलो चीनी उधार"],
     "expect": {"kind": "credit", "customer": "Sharma", "items": {"Sugar": 2}}
+  },
+  {
+    "id": "named-customer-is-khata",
+    "text_only": true,
+    "turns": ["Gupta ji ko dedh kilo aloo de do"],
+    "expect": {"kind": "credit", "customer": "Gupta", "items": {"Potato": 1.5}}
   }
 ]

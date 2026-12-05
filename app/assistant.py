@@ -271,15 +271,12 @@ class ShopAssistant:
             if self.shop_upi_id:
                 text += f" UPI: {self.shop_upi_id}"
             text += " Dhanyavaad!"
-            phone = "".join(ch for ch in (customer.phone or "") if ch.isdigit())
-            if len(phone) == 10:
-                phone = "91" + phone
             reminders.append(
                 {
                     "customer": customer.name,
                     "due": format_inr(due),
                     "message": text,
-                    "whatsapp_url": f"https://wa.me/{phone}?text={quote(text)}",
+                    "whatsapp_url": _whatsapp_url(customer.phone, text),
                 }
             )
         result = {
@@ -290,6 +287,44 @@ class ShopAssistant:
         if unknown:
             result["customers_not_found"] = unknown
         return result
+
+    def tool_customer_statement(self, customer: str) -> dict:
+        """The customer's recent khata as a WhatsApp message. Nothing is sent: the owner taps it."""
+        found = self.ledger.find_customer(customer)
+        if found is None:
+            raise ToolError(f"No customer called {customer}")
+        due = self.ledger.balance(found.id)
+        rows = []
+        for entry in self.ledger.customer_entries(found.id):
+            day = entry.entry_date.strftime("%d %b")
+            if entry.kind == "payment":
+                rows.append(f"{day}: jama ₹{format_inr(entry.total)}")
+            elif entry.lines:
+                items = ", ".join(f"{_plain(line.quantity)} {_unit(line.unit)} {line.name}" for line in entry.lines)
+                rows.append(f"{day}: udhaar {items} ₹{format_inr(entry.total)}")
+            else:
+                rows.append(f"{day}: pichhla baaki ₹{format_inr(entry.total)}")
+        text = "\n".join(
+            [f"Namaste {found.name} ji, {self.shop_name} se aapka hisaab:", *rows, f"Kul baaki: ₹{format_inr(due)}"]
+        )
+        if self.shop_upi_id and due > 0:
+            text += f"\nUPI: {self.shop_upi_id}"
+        text += "\nDhanyavaad!"
+        return {
+            "customer": found.name,
+            "balance_due": format_inr(due),
+            "entries": len(rows),
+            "reminders": [
+                {
+                    "customer": found.name,
+                    "due": format_inr(due),
+                    "message": text,
+                    "whatsapp_url": _whatsapp_url(found.phone, text),
+                }
+            ],
+            "sent": False,
+            "next": "Say the balance in one sentence and that the statement is ready on screen to send on WhatsApp.",
+        }
 
     def tool_stock_overview(self) -> dict:
         products = self.ledger.products()
@@ -520,6 +555,13 @@ def _money(value: float | str | None, label: str) -> Decimal:
     if amount <= 0 or amount > MAX_PAYMENT:
         raise ToolError(f"{label} must be between 0 and {MAX_PAYMENT}")
     return amount
+
+
+def _whatsapp_url(phone: str | None, text: str) -> str:
+    digits = "".join(ch for ch in (phone or "") if ch.isdigit())
+    if len(digits) == 10:
+        digits = "91" + digits
+    return f"https://wa.me/{digits}?text={quote(text)}"
 
 
 def _unit(unit: str) -> str:
