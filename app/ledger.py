@@ -88,6 +88,10 @@ UNIT_FACTORS = {
     "l": ("l", Decimal("1")),
     "litre": ("l", Decimal("1")),
     "liter": ("l", Decimal("1")),
+    "pc": ("pcs", Decimal("1")),
+    "piece": ("pcs", Decimal("1")),
+    "dozen": ("pcs", Decimal("12")),
+    "darjan": ("pcs", Decimal("12")),
 }
 
 

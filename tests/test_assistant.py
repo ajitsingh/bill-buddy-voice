@@ -35,6 +35,15 @@ def test_grams_are_converted_for_items_sold_per_kg(assistant):
     assert line["amount"] == "30"
 
 
+def test_dozen_is_converted_for_items_sold_per_piece(assistant):
+    # "Ek dozen ande": eval case 'dozen' failed with 1 egg before this.
+    assistant.call("start_entry", {"kind": "sale", "items": [{"item": "ande", "quantity": 1, "unit": "dozen"}]})
+
+    line = assistant.snapshot()["lines"][0]
+    assert line["quantity"] == "12"
+    assert line["amount"] == "84"
+
+
 def test_correction_replaces_quantity_and_bumps_version(assistant):
     # "do kilo chawal... nahi nahi, teen kilo"
     assistant.call("start_entry", {"kind": "sale", "items": items(("chawal", 2))})
