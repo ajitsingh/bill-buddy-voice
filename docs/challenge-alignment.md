@@ -132,4 +132,4 @@ median and p90 reply latency · audio minutes · AI cost per transaction.
 | Exception or uncertain input, with a human involved | Staff over credit limit → owner approves on a second phone |
 | Visible latency and the agent's actions | Latency badge and actions timeline |
 | Measurable value and commercial viability | "Today's impact" card and the cost table above |
-| Bonus: content for other audiences | Owner: spoken Hindi day summary · Partner: Gemini Enterprise agent over combined data |
+| Bonus: content for other audiences | Owner: spoken Hindi day summary · Partner: Gemini data agent over combined data (validated, see partner-agent-validation.md) |
