@@ -2,9 +2,10 @@
 
     python -m partner.golden partner/out/synthetic.ndjson
 
-Uses exactly the definitions in ``sql/views.sql``. Writes
-``docs/partner-agent-validation.md``: ask the Gemini Enterprise agent each
-question, paste its answer, and mark whether it matches.
+Uses exactly the definitions in ``sql/views.sql``. Writes a blank answer sheet
+to ``partner/out/expected-answers.md``: ask the data agent each question, paste
+its answer, and mark whether it matches. Recorded results live in
+``docs/partner-agent-validation.md``.
 """
 
 import argparse
@@ -148,7 +149,7 @@ def questions(rows: list[dict]) -> list[tuple[str, str, str]]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("data", type=Path)
-    parser.add_argument("--out", type=Path, default=Path("docs/partner-agent-validation.md"))
+    parser.add_argument("--out", type=Path, default=Path("partner/out/expected-answers.md"))
     args = parser.parse_args()
 
     rows = load(args.data)

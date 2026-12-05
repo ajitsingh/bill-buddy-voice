@@ -36,7 +36,7 @@ action execution path, commercial viability with cost per transaction, and the d
 |---|---|---|
 | Noise / VAD pipeline for busy shops | Browser DSP → adaptive median-floor noise gate on device → tuned Gemini Live VAD, plus hold-to-talk. Measured per SNR. | [docs/noise-pipeline.md](docs/noise-pipeline.md), `app/static/capture-worklet.js`, `eval/noise_eval.py` |
 | Prove mid-sentence Hinglish corrections live | Draft → correct → confirm workflow with versioned read-backs and barge-in. 15-case live test suite, typed, spoken and spoken in noise. | [docs/evaluation.md](docs/evaluation.md), `app/assistant.py`, `eval/corrections_eval.py` |
-| Validate the distributor/lender Gemini Enterprise agent | Consented, pseudonymised BigQuery views with a 5-shop privacy floor, BigQuery data agent published to Gemini Enterprise, 8 questions with answers computed in code. | [docs/gemini-enterprise.md](docs/gemini-enterprise.md), `partner/` |
+| Validate the distributor/lender Gemini Enterprise agent | Consented, pseudonymised BigQuery views with a 5-shop privacy floor, Gemini-powered BigQuery data agent (Conversational Analytics) over the views only, checked on 8 questions against answers computed in code: 8 of 8 match. Publishing it to a Gemini Enterprise app is the next step. | [docs/partner-agent-validation.md](docs/partner-agent-validation.md), [docs/gemini-enterprise.md](docs/gemini-enterprise.md), `partner/` |
 
 ## How it works
 
@@ -48,7 +48,7 @@ flowchart LR
     L -- tool calls --> T["ShopAssistant<br/>drafts, maths, policy"]
     T -- confirmed only --> D[(Ledger<br/>SQLite)]
     W -- 24 kHz speech, transcript, draft --> B
-    D -. consented daily totals .-> BQ[(BigQuery views)] --> GE[Gemini Enterprise<br/>partner agent]
+    D -. consented daily totals .-> BQ[(BigQuery views)] --> GE[BigQuery data agent<br/>Gemini, partner teams]
 ```
 
 **The model listens; the code counts.** Gemini understands the speech and

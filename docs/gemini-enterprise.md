@@ -17,6 +17,13 @@ flowchart LR
     A -->|published| G[Gemini Enterprise app<br/>partner teams]
 ```
 
+**Status (5 Dec 2026):** steps 1, 3 and 5 are done on the synthetic dataset.
+The data agent runs in BigQuery Conversational Analytics, sees only the 3
+views, and passed all 8 validation questions
+([results](partner-agent-validation.md)). Step 2 (authorized views for other
+users) and step 4 (publishing to a Gemini Enterprise app) come before any
+partner team gets access.
+
 Console labels change often; if a step below has moved, the BigQuery
 "data agents" and Gemini Enterprise docs are the source of truth.
 
