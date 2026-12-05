@@ -488,16 +488,15 @@ class ShopAssistant:
         for line in draft.lines:
             if line.quantity > line.product.stock:
                 warnings.append(f"only {_plain(line.product.stock)} {line.product.unit} {line.product.name} in stock")
-        if draft.kind == "credit":
-            if draft.customer is None and draft.new_customer_name:
-                warnings.append(f"{draft.new_customer_name} is a new customer")
-            elif draft.customer is not None:
-                after = self.ledger.balance(draft.customer.id) + draft.total
-                if after > draft.customer.credit_limit:
-                    warnings.append(
-                        f"{draft.customer.name}'s due would be ₹{format_inr(after)}, "
-                        f"above the ₹{format_inr(draft.customer.credit_limit)} limit"
-                    )
+        if draft.kind in ("credit", "payment") and draft.customer is None and draft.new_customer_name:
+            warnings.append(f"{draft.new_customer_name} is a new customer")
+        if draft.kind == "credit" and draft.customer is not None:
+            after = self.ledger.balance(draft.customer.id) + draft.total
+            if after > draft.customer.credit_limit:
+                warnings.append(
+                    f"{draft.customer.name}'s due would be ₹{format_inr(after)}, "
+                    f"above the ₹{format_inr(draft.customer.credit_limit)} limit"
+                )
         if draft.kind == "payment" and draft.customer is not None and draft.payment:
             due = self.ledger.balance(draft.customer.id)
             if draft.payment > due:
