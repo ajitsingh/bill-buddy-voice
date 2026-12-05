@@ -105,8 +105,18 @@ async function refreshToday() {
   }
 }
 
-function askCode() {
+async function askCode() {
   $("code-dialog").showModal();
+  try {
+    const res = await fetch("/api/demo-login");
+    if (!res.ok) return;
+    const demo = await res.json();
+    $("code-input").value = demo.code;
+    $("pin-input").value = demo.owner_pin;
+    $("login-note").textContent = "Review mode: details are filled in. Pick a role to start.";
+  } catch {
+    /* no review mode; the person types the code */
+  }
 }
 
 // ------------------------------------------------------------------ audio out
@@ -488,9 +498,10 @@ $("text-form").addEventListener("submit", (event) => {
   $("text-input").value = "";
 });
 
-$("code-form").addEventListener("submit", () => {
+$("code-form").addEventListener("submit", (event) => {
   state.code = $("code-input").value;
-  state.ownerPin = $("pin-input").value;
+  // "Shopkeeper / counter" logs in as staff even when a PIN is filled in.
+  state.ownerPin = event.submitter?.value === "staff" ? "" : $("pin-input").value;
   sessionStorage.setItem("bbv-code", state.code);
   sessionStorage.setItem("bbv-owner-pin", state.ownerPin);
   refreshToday();

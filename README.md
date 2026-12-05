@@ -108,6 +108,11 @@ start. Tap the mic and try:
 
 Microphones need HTTPS or `localhost`. To try on a phone, deploy to Cloud Run (below).
 
+**Review mode.** Set `BBV_DEMO_LOGIN=true` for a judging window: the login
+screen fills in the access code and owner PIN, and the reviewer picks
+*Shopkeeper / counter* or *Owner*. This makes the code public, so turn it off
+afterwards (`BBV_DEMO_LOGIN=false`) and rotate the code and PIN.
+
 ## Configuration
 
 | Variable | Default | Purpose |

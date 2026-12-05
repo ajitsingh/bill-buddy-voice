@@ -139,6 +139,22 @@ def test_health_and_static(settings):
     assert client.get("/capture-worklet.js").status_code == 200
 
 
+def test_demo_login_is_off_by_default(settings):
+    settings.access_code = SecretStr("shop-123")
+    client = TestClient(create_app(settings))
+
+    assert client.get("/api/demo-login").status_code == 404
+
+
+def test_demo_login_fills_in_code_and_pin_in_review_mode(settings):
+    settings.access_code = SecretStr("shop-123")
+    settings.owner_pin = SecretStr("4321")
+    settings.demo_login = True
+    client = TestClient(create_app(settings))
+
+    assert client.get("/api/demo-login").json() == {"code": "shop-123", "owner_pin": "4321"}
+
+
 def test_state_endpoint_lists_seeded_shop(settings):
     body = TestClient(create_app(settings)).get("/api/state").json()
 
