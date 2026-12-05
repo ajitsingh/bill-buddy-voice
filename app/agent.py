@@ -98,7 +98,7 @@ _ITEM = {
     "properties": {
         "item": {"type": "string", "description": "Item name, English or romanised Hindi, e.g. chawal"},
         "quantity": {"type": "number", "description": "Quantity as spoken"},
-        "unit": {"type": "string", "description": "Unit if spoken: kg, g, l, ml, pcs, packet"},
+        "unit": {"type": "string", "description": "Unit if spoken: kg, g, l, ml, pcs, packet, dozen"},
     },
     "required": ["item", "quantity"],
 }
