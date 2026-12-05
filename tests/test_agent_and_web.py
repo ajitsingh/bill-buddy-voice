@@ -327,6 +327,8 @@ def test_prompt_guards_seen_in_live_testing():
     assert "kind=credit" in SYSTEM_PROMPT and 'Do not ask "Cash ya udhaar?"' in SYSTEM_PROMPT
     assert "Do not promise to change or remember it" in SYSTEM_PROMPT
     assert "customer_statement" in SYSTEM_PROMPT and "500 aa gaya" in SYSTEM_PROMPT
+    # Shop feedback: no name means ask, and a wrong saved entry is fixed with undo.
+    assert "Kiske naam pe likhun?" in SYSTEM_PROMPT and "Never say a saved entry cannot be changed" in SYSTEM_PROMPT
     assert "Save karun?" in SYSTEM_PROMPT and '"clear"' in SYSTEM_PROMPT
     assert "unless a tool" in SYSTEM_PROMPT
     assert "draft_reminders" in SYSTEM_PROMPT and "cannot send messages" in SYSTEM_PROMPT

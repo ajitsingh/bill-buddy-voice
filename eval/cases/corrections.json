@@ -16,7 +16,7 @@
   },
   {
     "id": "remove-item",
-    "turns": ["Paanch kilo atta aur do Maggi... Maggi hata do"],
+    "turns": ["Paanch kilo atta aur do Maggi, cash... Maggi hata do"],
     "expect": {"kind": "sale", "items": {"Atta": 5}}
   },
   {
@@ -36,22 +36,22 @@
   },
   {
     "id": "fractions-and-grams",
-    "turns": ["Aadha kilo chawal aur dhai sau gram namak"],
+    "turns": ["Aadha kilo chawal aur dhai sau gram namak, cash mein"],
     "expect": {"kind": "sale", "items": {"Rice": 0.5, "Salt": 0.25}}
   },
   {
     "id": "dozen",
-    "turns": ["Ek dozen ande"],
+    "turns": ["Ek dozen ande, cash"],
     "expect": {"kind": "sale", "items": {"Eggs": 12}}
   },
   {
     "id": "packet-correction",
-    "turns": ["Do packet Parle-G, sorry sorry, chaar packet"],
+    "turns": ["Do packet Parle-G cash mein, sorry sorry, chaar packet"],
     "expect": {"kind": "sale", "items": {"Parle-G": 4}}
   },
   {
     "id": "swap-item",
-    "turns": ["Do kilo moong dal... nahi, moong nahi, toor dal"],
+    "turns": ["Do kilo moong dal cash mein... nahi, moong nahi, toor dal"],
     "expect": {"kind": "sale", "items": {"Toor Dal": 2}}
   },
   {
@@ -61,7 +61,7 @@
   },
   {
     "id": "follow-up-add",
-    "turns": ["Ek kilo dal aur ek litre doodh", "Aur ek sabun bhi"],
+    "turns": ["Ek kilo dal aur ek litre doodh, cash", "Aur ek sabun bhi"],
     "expect": {"kind": "sale", "items": {"Toor Dal": 1, "Milk": 1, "Soap": 1}}
   },
   {
