@@ -328,6 +328,7 @@ def test_prompt_guards_seen_in_live_testing():
     assert "Do not promise to change or remember it" in SYSTEM_PROMPT
     assert "customer_statement" in SYSTEM_PROMPT and "500 aa gaya" in SYSTEM_PROMPT
     # Shop feedback: no name means ask, and a wrong saved entry is fixed with undo.
+    assert "never add or change a surname" in SYSTEM_PROMPT
     assert "Kiske naam pe likhun?" in SYSTEM_PROMPT and "Never say a saved entry cannot be changed" in SYSTEM_PROMPT
     assert "Save karun?" in SYSTEM_PROMPT and '"clear"' in SYSTEM_PROMPT
     assert "unless a tool" in SYSTEM_PROMPT

@@ -153,6 +153,13 @@ def test_overpayment_is_a_warning(assistant):
     assert any("more than" in w for w in assistant.snapshot()["warnings"])
 
 
+def test_payment_from_new_customer_is_a_warning(assistant):
+    # Live test: a misheard name became a new customer on a payment with no warning.
+    assistant.call("start_entry", {"kind": "payment", "customer": "Ramuji Acharya", "amount": 300})
+
+    assert any("new customer" in w for w in assistant.snapshot()["warnings"])
+
+
 def test_stock_shortage_is_a_warning(assistant):
     assistant.call("start_entry", {"kind": "sale", "items": items(("moong", 20))})
 
