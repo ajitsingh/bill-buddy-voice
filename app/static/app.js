@@ -269,7 +269,9 @@ function onEvent(event) {
       const r = event.result;
       if (r.saved || r.undone) refreshToday();
       if (r.pending_approval) refreshApprovals();
-      if (event.name === "draft_reminders" && r.ok) renderReminders(r.reminders);
+      if ((event.name === "draft_reminders" || event.name === "customer_statement") && r.ok) {
+        renderReminders(r.reminders);
+      }
       break;
     }
     case "draft":
@@ -314,6 +316,7 @@ const TOOL_LABELS = {
   stock_overview: "Stock overview",
   dues_list: "Dues list",
   draft_reminders: "Reminders drafted",
+  customer_statement: "Statement drafted",
   today_summary: "Day summary",
 };
 
@@ -325,6 +328,8 @@ function describeTool({ name, result: r, ms }) {
   if (r.saved) return [`✅ Saved entry #${r.entry_id} · ₹${r.total}${r.balance_due ? ` · due ₹${r.balance_due}` : ""}${took}`, "ok-step"];
   if (r.pending_approval) return [`👤 Sent to owner for approval (request #${r.pending_approval})${took}`, "human-step"];
   if (r.undone) return [`↩ Entry #${r.entry_id} undone${took}`, "ok-step"];
+  if (name === "customer_statement")
+    return [`📝 ${r.customer}'s statement ready: tap to send on WhatsApp${took}`, "human-step"];
   if (name === "draft_reminders")
     return [`📝 ${r.reminders.length} WhatsApp reminder(s) ready: tap to send${took}`, "human-step"];
   if (r.warnings?.length) return [`⚠ ${TOOL_LABELS[name]} v${r.draft_version}: ${r.warnings.join("; ")}${took}`, "warn-step"];
