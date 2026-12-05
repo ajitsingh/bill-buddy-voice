@@ -171,6 +171,8 @@ async def run_all(cases: list[dict], mode: str, snr: float | None, noise: np.nda
             outcome = Outcome(case["id"], False, f"error: {exc!r}")
         mark = "PASS" if outcome.passed else "FAIL"
         print(f"{mark}  {outcome.case_id:<28} {outcome.detail}")
+        if not outcome.passed and outcome.agent_said:
+            print(f"      agent said: {outcome.agent_said[:160]}")
         results.append(outcome)
     return results
 
@@ -182,12 +184,15 @@ def report(results: list[Outcome], mode: str, snr: float | None, noise_name: str
         f"# Correction handling: {passed}/{len(results)} passed\n",
         f"Mode: **{mode}** · condition: **{condition}** · model: `{get_settings().live_model}` · "
         f"run: {datetime.now():%Y-%m-%d %H:%M}\n",
-        "| Case | Result | Detail | Owner (as heard) | Tools called |",
-        "|---|---|---|---|---|",
+        "| Case | Result | Detail | Owner (as heard) | Agent said | Tools called |",
+        "|---|---|---|---|---|---|",
     ]
     for r in results:
         heard = r.owner_heard.replace("|", "/")[:90]
-        lines.append(f"| {r.case_id} | {'✅' if r.passed else '❌'} | {r.detail} | {heard} | {', '.join(r.tools)} |")
+        said = r.agent_said.replace("|", "/")[:120]
+        lines.append(
+            f"| {r.case_id} | {'✅' if r.passed else '❌'} | {r.detail} | {heard} | {said} | {', '.join(r.tools)} |"
+        )
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"\n{passed}/{len(results)} passed. Wrote {out}")
