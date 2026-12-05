@@ -335,3 +335,12 @@ def test_prompt_guards_seen_in_live_testing():
     assert "draft_reminders" in SYSTEM_PROMPT and "cannot send messages" in SYSTEM_PROMPT
     assert "phir se boliye" in SYSTEM_PROMPT and "Japanese" in SYSTEM_PROMPT
     assert "money going OUT" in SYSTEM_PROMPT and "call cancel_entry" in SYSTEM_PROMPT
+
+
+def test_every_assistant_tool_is_declared_to_gemini():
+    """A tool the model can't see can't be used: undo was missing from the declarations."""
+    from app.agent import TOOL_SCHEMAS
+    from app.assistant import ShopAssistant
+
+    handlers = {name.removeprefix("tool_") for name in dir(ShopAssistant) if name.startswith("tool_")}
+    assert {schema["name"] for schema in TOOL_SCHEMAS} == handlers
