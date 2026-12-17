@@ -4,5 +4,5 @@ pytest==9.2.0
 pytest-cov==7.1.0
 anyio==4.16.0
 httpx==0.29.0
-ruff==0.17.6
+ruff==0.17.7
 pip-audit==2.10.1
